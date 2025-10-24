@@ -1,18 +1,18 @@
 <!-- OPENSPEC:START -->
-# OpenSpec Instructions
+# OpenSpec 使用说明
 
-These instructions are for AI assistants working in this project.
+本说明面向在本项目中工作的 AI 助手。
 
-Always open `@/openspec/AGENTS.md` when the request:
-- Mentions planning or proposals (words like proposal, spec, change, plan)
-- Introduces new capabilities, breaking changes, architecture shifts, or big performance/security work
-- Sounds ambiguous and you need the authoritative spec before coding
+当请求满足以下任一情况，请务必打开 `@/openspec/AGENTS.md`：
+- 提到规划或提案（如 proposal、spec、change、plan 等关键词）
+- 引入新能力、破坏性变更、架构调整，或涉及重大性能/安全工作
+- 存在歧义、在编码前需要权威规范
 
-Use `@/openspec/AGENTS.md` to learn:
-- How to create and apply change proposals
-- Spec format and conventions
-- Project structure and guidelines
+通过 `@/openspec/AGENTS.md` 了解：
+- 如何创建与应用变更提案
+- 规范文档的格式与约定
+- 项目结构与指导方针
 
-Keep this managed block so 'openspec update' can refresh the instructions.
+请保留本受管控的块，以便后续执行 `openspec update` 自动刷新指引内容。
 
 <!-- OPENSPEC:END -->

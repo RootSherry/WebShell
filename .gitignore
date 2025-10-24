@@ -1,0 +1,30 @@
+# OS
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & runtime
+.env*
+server.pid
+server.log
+
+# OpenSpec local cache (if any)
+.openspec/
+
+# Editors
+.vscode/
+.idea/
+
+# Build artifacts
+dist/
+build/
+coverage/
+
+# Certificates and private keys (keep public keys)
+certs/*.key
+keys/*.key
+!keys/*.key.pub

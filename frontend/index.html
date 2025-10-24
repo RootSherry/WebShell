@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WebShell MVP</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+  <style>
+    html, body { height: 100%; margin: 0; background: #0c0c0c; color: #ddd; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Noto Sans", "Microsoft Yahei", sans-serif; }
+    #status { position: fixed; top: 0; left: 0; right: 0; height: 28px; line-height: 28px; background: #111; color: #9ad; padding: 0 10px; border-bottom: 1px solid #222; font-size: 12px; }
+    #term { position: absolute; top: 28px; left: 0; right: 0; bottom: 0; }
+    a { color: #8bd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="status">连接中…</div>
+  <div id="term"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+  <script>
+    (function() {
+      const statusEl = document.getElementById('status');
+      function setStatus(text, color) {
+        statusEl.textContent = text;
+        if (color) statusEl.style.color = color; else statusEl.style.color = '#9ad';
+      }
+
+      const term = new window.Terminal({
+        convertEol: true,
+        fontFamily: 'Menlo, Monaco, Consolas, "Liberation Mono", monospace',
+        fontSize: 14,
+        theme: { background: '#0c0c0c' },
+        cursorBlink: true,
+        allowTransparency: false
+      });
+      const fitAddon = new window.FitAddon.FitAddon();
+      term.loadAddon(fitAddon);
+      term.open(document.getElementById('term'));
+
+      function fitAndResize() {
+        try { fitAddon.fit(); } catch (e) {}
+        sendResize();
+      }
+
+      // Read token from localStorage or URL (auto-inject)
+      function getQueryParam(name) {
+        const u = new URL(window.location.href);
+        return u.searchParams.get(name) || (u.hash.startsWith('#') ? new URLSearchParams(u.hash.slice(1)).get(name) : null);
+      }
+
+      (function autoInjectTokenFromURL(){
+        const qtoken = getQueryParam('token');
+        if (qtoken) {
+          try { localStorage.setItem('webshell_jwt', qtoken); } catch (_) {}
+        }
+      })();
+
+      const token = (function(){ try { return localStorage.getItem('webshell_jwt') || ''; } catch (_) { return ''; } })();
+
+      // Build same-origin WS URL; path '/'
+      const proto = (location.protocol === 'https:') ? 'wss:' : 'ws:';
+      const baseWsUrl = proto + '//' + location.host + '/';
+      const wsUrl = token ? (baseWsUrl + '?token=' + encodeURIComponent(token)) : baseWsUrl;
+
+      let subprotocol = undefined;
+      if (token) subprotocol = 'jwt.' + token;
+
+      let socket;
+      try {
+        socket = subprotocol ? new WebSocket(wsUrl, subprotocol) : new WebSocket(wsUrl);
+      } catch (e) {
+        setStatus('创建连接失败：' + (e && e.message || e), '#f77');
+      }
+
+      let connected = false;
+      let closed = false;
+
+      socket && socket.addEventListener('open', () => {
+        connected = true;
+        setStatus('已连接：' + wsUrl, '#7ad97a');
+        fitAndResize();
+        // Auto-run a resize validation command for MVP self-test
+        try { socket.send(JSON.stringify({ type: 'stdin', data: 'echo $COLUMNSx$LINES\n' })); } catch (_) {}
+      });
+
+      socket && socket.addEventListener('close', (ev) => {
+        closed = true;
+        setStatus('连接已关闭 (' + ev.code + (ev.reason ? (', ' + ev.reason) : '') + ')', '#f77');
+        term.write('\r\n\x1b[31m[Disconnected]\x1b[0m\r\n');
+      });
+
+      socket && socket.addEventListener('error', (ev) => {
+        if (!token) {
+          term.write('\r\n\x1b[31m[连接错误：未检测到 webshell_jwt，请先登录/注入 token]\x1b[0m\r\n');
+        }
+        setStatus('连接错误（请检查服务是否运行或 token 是否有效）', '#f77');
+      });
+
+      socket && socket.addEventListener('message', (ev) => {
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch (_) { return; }
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'stdout' && typeof msg.data === 'string') {
+          term.write(msg.data);
+        } else if (msg.type === 'exit') {
+          const code = (typeof msg.code === 'number') ? msg.code : 'n/a';
+          const sig = msg.signal || '';
+          term.write(`\r\n\x1b[33m[Process exited: code=${code}${sig ? ', signal='+sig : ''}]\x1b[0m\r\n`);
+          setStatus('进程结束（可刷新页面重连）', '#f7d77a');
+        }
+      });
+
+      // Send stdin on user input
+      term.onData((data) => {
+        if (!connected || closed) return;
+        try { socket.send(JSON.stringify({ type: 'stdin', data })); } catch (_) {}
+      });
+
+      function sendResize() {
+        if (!connected || closed) return;
+        const cols = term.cols || 80;
+        const rows = term.rows || 24;
+        try { socket.send(JSON.stringify({ type: 'resize', cols, rows })); } catch (_) {}
+      }
+
+      window.addEventListener('resize', () => {
+        fitAndResize();
+      });
+
+      // Initial layout
+      fitAndResize();
+    })();
+  </script>
+</body>
+</html>

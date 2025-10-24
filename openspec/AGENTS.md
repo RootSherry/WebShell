@@ -1,203 +1,202 @@
-# OpenSpec Instructions
+# OpenSpec 使用说明
 
-Instructions for AI coding assistants using OpenSpec for spec-driven development.
+面向基于 OpenSpec 进行规范驱动开发的 AI 编码助手。
 
-## TL;DR Quick Checklist
+## TL;DR 快速清单
 
-- Search existing work: `openspec spec list --long`, `openspec list` (use `rg` only for full-text search)
-- Decide scope: new capability vs modify existing capability
-- Pick a unique `change-id`: kebab-case, verb-led (`add-`, `update-`, `remove-`, `refactor-`)
-- Scaffold: `proposal.md`, `tasks.md`, `design.md` (only if needed), and delta specs per affected capability
-- Write deltas: use `## ADDED|MODIFIED|REMOVED|RENAMED Requirements`; include at least one `#### Scenario:` per requirement
-- Validate: `openspec validate [change-id] --strict` and fix issues
-- Request approval: Do not start implementation until proposal is approved
+- 查找现有工作：`openspec spec list --long`、`openspec list`（全文搜索仅用 `rg`）
+- 确定范围：新增能力 vs 修改现有能力
+- 选择唯一的 `change-id`：kebab-case，动词开头（`add-`、`update-`、`remove-`、`refactor-`）
+- 脚手架：`proposal.md`、`tasks.md`、`design.md`（按需），以及受影响能力的差异规格
+- 编写差异：使用 `## ADDED|MODIFIED|REMOVED|RENAMED Requirements`；每条至少包含一个 `#### Scenario:`
+- 校验：`openspec validate [change-id] --strict` 并修复问题
+- 审批：在提案获批前不要开始实现
 
-## Three-Stage Workflow
+## 三阶段工作流
 
-### Stage 1: Creating Changes
-Create proposal when you need to:
-- Add features or functionality
-- Make breaking changes (API, schema)
-- Change architecture or patterns  
-- Optimize performance (changes behavior)
-- Update security patterns
+### 阶段 1：创建变更
+需要创建提案的场景：
+- 新增功能或能力
+- 破坏性变更（API、Schema）
+- 架构或模式变更
+- 性能优化（改变行为）
+- 安全模式更新
 
-Triggers (examples):
-- "Help me create a change proposal"
-- "Help me plan a change"
-- "Help me create a proposal"
-- "I want to create a spec proposal"
-- "I want to create a spec"
+触发示例：
+- “帮我创建一个变更提案”
+- “帮我做个计划”
+- “帮我写个 proposal”
+- “我想创建一个规范提案/规范”
 
-Loose matching guidance:
-- Contains one of: `proposal`, `change`, `spec`
-- With one of: `create`, `plan`, `make`, `start`, `help`
+宽松匹配指引：
+- 包含：`proposal`、`change`、`spec` 之一
+- 同时包含：`create`、`plan`、`make`、`start`、`help` 之一
 
-Skip proposal for:
-- Bug fixes (restore intended behavior)
-- Typos, formatting, comments
-- Dependency updates (non-breaking)
-- Configuration changes
-- Tests for existing behavior
+不需要提案的情况：
+- Bug 修复（恢复预期行为）
+- 拼写、格式、注释
+- 依赖更新（非破坏性）
+- 配置变更
+- 针对既有行为的测试
 
-**Workflow**
-1. Review `openspec/project.md`, `openspec list`, and `openspec list --specs` to understand current context.
-2. Choose a unique verb-led `change-id` and scaffold `proposal.md`, `tasks.md`, optional `design.md`, and spec deltas under `openspec/changes/<id>/`.
-3. Draft spec deltas using `## ADDED|MODIFIED|REMOVED Requirements` with at least one `#### Scenario:` per requirement.
-4. Run `openspec validate <id> --strict` and resolve any issues before sharing the proposal.
+**流程**
+1. 阅读 `openspec/project.md`、执行 `openspec list` 与 `openspec list --specs` 获取上下文。
+2. 选择唯一动词前缀的 `change-id`，在 `openspec/changes/<id>/` 下创建 `proposal.md`、`tasks.md`、可选 `design.md`，以及各能力的规格差异文件。
+3. 使用 `## ADDED|MODIFIED|REMOVED Requirements` 语法编写差异，每条至少一个 `#### Scenario:`。
+4. 运行 `openspec validate <id> --strict` 修复问题后再分享提案。
 
-### Stage 2: Implementing Changes
-Track these steps as TODOs and complete them one by one.
-1. **Read proposal.md** - Understand what's being built
-2. **Read design.md** (if exists) - Review technical decisions
-3. **Read tasks.md** - Get implementation checklist
-4. **Implement tasks sequentially** - Complete in order
-5. **Confirm completion** - Ensure every item in `tasks.md` is finished before updating statuses
-6. **Update checklist** - After all work is done, set every task to `- [x]` so the list reflects reality
-7. **Approval gate** - Do not start implementation until the proposal is reviewed and approved
+### 阶段 2：实现变更
+将以下步骤作为 TODO 逐一完成：
+1. 阅读 `proposal.md` —— 明确要构建的内容
+2. 阅读 `design.md`（如有）—— 复核技术决策
+3. 阅读 `tasks.md` —— 获取实现清单
+4. 顺序实现清单项 —— 逐项完成
+5. 完成确认 —— 确保 `tasks.md` 中每项均已完成
+6. 更新清单 —— 所有工作完成后将每项标记为 `- [x]`
+7. 审批闸门 —— 未获批不要开始实现
 
-### Stage 3: Archiving Changes
-After deployment, create separate PR to:
-- Move `changes/[name]/` → `changes/archive/YYYY-MM-DD-[name]/`
-- Update `specs/` if capabilities changed
-- Use `openspec archive <change-id> --skip-specs --yes` for tooling-only changes (always pass the change ID explicitly)
-- Run `openspec validate --strict` to confirm the archived change passes checks
+### 阶段 3：归档变更
+部署完成后，单独提交 PR：
+- 将 `changes/[name]/` → `changes/archive/YYYY-MM-DD-[name]/`
+- 若能力发生变化，更新 `specs/`
+- 对仅工具类变更使用 `openspec archive <change-id> --skip-specs --yes`（始终显式传入 change-id）
+- 运行 `openspec validate --strict` 确认归档变更通过校验
 
-## Before Any Task
+## 开始任何任务之前
 
-**Context Checklist:**
-- [ ] Read relevant specs in `specs/[capability]/spec.md`
-- [ ] Check pending changes in `changes/` for conflicts
-- [ ] Read `openspec/project.md` for conventions
-- [ ] Run `openspec list` to see active changes
-- [ ] Run `openspec list --specs` to see existing capabilities
+**上下文检查清单：**
+- [ ] 阅读相关规格：`specs/[capability]/spec.md`
+- [ ] 检查 `changes/` 中的待处理变更是否冲突
+- [ ] 阅读 `openspec/project.md` 了解约定
+- [ ] 执行 `openspec list` 查看活跃变更
+- [ ] 执行 `openspec list --specs` 查看现有能力
 
-**Before Creating Specs:**
-- Always check if capability already exists
-- Prefer modifying existing specs over creating duplicates
-- Use `openspec show [spec]` to review current state
-- If request is ambiguous, ask 1–2 clarifying questions before scaffolding
+**在创建规格前：**
+- 总是先检查能力是否已存在
+- 优先修改现有规格而不是新建重复项
+- 使用 `openspec show [spec]` 查看当前状态
+- 若请求有歧义，先问 1–2 个澄清问题再脚手架
 
-### Search Guidance
-- Enumerate specs: `openspec spec list --long` (or `--json` for scripts)
-- Enumerate changes: `openspec list` (or `openspec change list --json` - deprecated but available)
-- Show details:
-  - Spec: `openspec show <spec-id> --type spec` (use `--json` for filters)
-  - Change: `openspec show <change-id> --json --deltas-only`
-- Full-text search (use ripgrep): `rg -n "Requirement:|Scenario:" openspec/specs`
+### 搜索指引
+- 枚举规格：`openspec spec list --long`（脚本可加 `--json`）
+- 枚举变更：`openspec list`（或 `openspec change list --json`，已废弃但可用）
+- 查看详情：
+  - 规格：`openspec show <spec-id> --type spec`（可加 `--json` 过滤）
+  - 变更：`openspec show <change-id> --json --deltas-only`
+- 全文搜索（ripgrep）：`rg -n "Requirement:|Scenario:" openspec/specs`
 
-## Quick Start
+## 快速开始
 
-### CLI Commands
+### CLI 命令
 
 ```bash
-# Essential commands
-openspec list                  # List active changes
-openspec list --specs          # List specifications
-openspec show [item]           # Display change or spec
-openspec validate [item]       # Validate changes or specs
-openspec archive <change-id> [--yes|-y]   # Archive after deployment (add --yes for non-interactive runs)
+# 基本命令
+openspec list                  # 列出活跃变更
+openspec list --specs          # 列出规格
+openspec show [item]           # 显示变更或规格
+openspec validate [item]       # 校验变更或规格
+openspec archive <change-id> [--yes|-y]   # 部署后归档（非交互模式加 --yes）
 
-# Project management
-openspec init [path]           # Initialize OpenSpec
-openspec update [path]         # Update instruction files
+# 项目管理
+openspec init [path]           # 初始化 OpenSpec
+openspec update [path]         # 更新指引文件
 
-# Interactive mode
-openspec show                  # Prompts for selection
-openspec validate              # Bulk validation mode
+# 交互模式
+openspec show                  # 交互选择查看
+openspec validate              # 批量校验
 
-# Debugging
+# 调试
 openspec show [change] --json --deltas-only
 openspec validate [change] --strict
 ```
 
-### Command Flags
+### 命令参数
 
-- `--json` - Machine-readable output
-- `--type change|spec` - Disambiguate items
-- `--strict` - Comprehensive validation
-- `--no-interactive` - Disable prompts
-- `--skip-specs` - Archive without spec updates
-- `--yes`/`-y` - Skip confirmation prompts (non-interactive archive)
+- `--json` —— 机器可读输出
+- `--type change|spec` —— 指定类型
+- `--strict` —— 严格校验
+- `--no-interactive` —— 关闭交互
+- `--skip-specs` —— 归档时不更新规格
+- `--yes`/`-y` —— 跳过确认提示（非交互归档）
 
-## Directory Structure
+## 目录结构
 
 ```
 openspec/
-├── project.md              # Project conventions
-├── specs/                  # Current truth - what IS built
-│   └── [capability]/       # Single focused capability
-│       ├── spec.md         # Requirements and scenarios
-│       └── design.md       # Technical patterns
-├── changes/                # Proposals - what SHOULD change
+├── project.md              # 项目约定
+├── specs/                  # 已实现真相（当前状态）
+│   └── [capability]/       # 单一能力
+│       ├── spec.md         # 需求与场景
+│       └── design.md       # 技术模式
+├── changes/                # 提案（期望变更）
 │   ├── [change-name]/
-│   │   ├── proposal.md     # Why, what, impact
-│   │   ├── tasks.md        # Implementation checklist
-│   │   ├── design.md       # Technical decisions (optional; see criteria)
-│   │   └── specs/          # Delta changes
+│   │   ├── proposal.md     # Why/What/Impact
+│   │   ├── tasks.md        # 实现清单
+│   │   ├── design.md       # 技术决策（可选）
+│   │   └── specs/          # 规格差异
 │   │       └── [capability]/
 │   │           └── spec.md # ADDED/MODIFIED/REMOVED
-│   └── archive/            # Completed changes
+│   └── archive/            # 已完成的变更
 ```
 
-## Creating Change Proposals
+## 创建变更提案
 
-### Decision Tree
+### 决策树
 
 ```
-New request?
-├─ Bug fix restoring spec behavior? → Fix directly
-├─ Typo/format/comment? → Fix directly  
-├─ New feature/capability? → Create proposal
-├─ Breaking change? → Create proposal
-├─ Architecture change? → Create proposal
-└─ Unclear? → Create proposal (safer)
+新的请求？
+├─ 修复 Bug（恢复规范行为） → 直接修复
+├─ 拼写/格式/注释 → 直接修复
+├─ 新功能/新能力 → 创建提案
+├─ 破坏性变更 → 创建提案
+├─ 架构变更 → 创建提案
+└─ 不清楚 → 创建提案（更安全）
 ```
 
-### Proposal Structure
+### 提案结构
 
-1. **Create directory:** `changes/[change-id]/` (kebab-case, verb-led, unique)
+1. **创建目录：** `changes/[change-id]/`（kebab-case、动词前缀、唯一）
 
-2. **Write proposal.md:**
+2. **撰写 proposal.md：**
 ```markdown
 ## Why
-[1-2 sentences on problem/opportunity]
+[1–2 句描述问题/机会]
 
 ## What Changes
-- [Bullet list of changes]
-- [Mark breaking changes with **BREAKING**]
+- [变更清单]
+- [用 **BREAKING** 标注破坏性变更]
 
 ## Impact
-- Affected specs: [list capabilities]
-- Affected code: [key files/systems]
+- 影响的规格： [列出能力]
+- 影响的代码： [关键文件/系统]
 ```
 
-3. **Create spec deltas:** `specs/[capability]/spec.md`
+3. **创建规格差异：** `specs/[capability]/spec.md`
 ```markdown
 ## ADDED Requirements
-### Requirement: New Feature
-The system SHALL provide...
+### Requirement: 新增功能
+系统应当提供……
 
-#### Scenario: Success case
-- **WHEN** user performs action
-- **THEN** expected result
+#### Scenario: 成功场景
+- **WHEN** 用户执行操作
+- **THEN** 期望结果
 
 ## MODIFIED Requirements
-### Requirement: Existing Feature
-[Complete modified requirement]
+### Requirement: 既有功能
+[完整描述修改后的需求]
 
 ## REMOVED Requirements
-### Requirement: Old Feature
-**Reason**: [Why removing]
-**Migration**: [How to handle]
+### Requirement: 旧功能
+**Reason**: [移除原因]
+**Migration**: [迁移方式]
 ```
-If multiple capabilities are affected, create multiple delta files under `changes/[change-id]/specs/<capability>/spec.md`—one per capability.
+如果涉及多个能力，请在 `changes/[change-id]/specs/<capability>/spec.md` 下为每个能力分别创建差异文件。
 
-4. **Create tasks.md:**
+4. **创建 tasks.md：**
 ```markdown
 ## 1. Implementation
-- [ ] 1.1 Create database schema
-- [ ] 1.2 Implement API endpoint
+- [ ] 1.1 创建数据库结构
+- [ ] 1.2 实现 API 接口
 - [ ] 1.3 Add frontend component
 - [ ] 1.4 Write tests
 ```
@@ -331,20 +330,20 @@ printf "## 1. Implementation\n- [ ] 1.1 ...\n" > openspec/changes/$CHANGE/tasks.
 
 # 3) Add deltas (example)
 cat > openspec/changes/$CHANGE/specs/auth/spec.md << 'EOF'
-## ADDED Requirements
-### Requirement: Two-Factor Authentication
-Users MUST provide a second factor during login.
+## ADDED Requirements（新增需求）
+### Requirement: 双因素认证
+用户在登录时必须提供第二重验证要素。
 
-#### Scenario: OTP required
-- **WHEN** valid credentials are provided
-- **THEN** an OTP challenge is required
+#### Scenario: 需要 OTP
+- **WHEN** 用户提供有效凭据
+- **THEN** 需要进行一次性验证码（OTP）校验
 EOF
 
 # 4) Validate
 openspec validate $CHANGE --strict
 ```
 
-## Multi-Capability Example
+## 多能力示例（Multi-Capability Example）
 
 ```
 openspec/changes/add-2fa-notify/
@@ -352,103 +351,103 @@ openspec/changes/add-2fa-notify/
 ├── tasks.md
 └── specs/
     ├── auth/
-    │   └── spec.md   # ADDED: Two-Factor Authentication
+    │   └── spec.md   # ADDED：双因素认证
     └── notifications/
-        └── spec.md   # ADDED: OTP email notification
+        └── spec.md   # ADDED：OTP 邮件通知
 ```
 
 auth/spec.md
 ```markdown
-## ADDED Requirements
-### Requirement: Two-Factor Authentication
+## ADDED Requirements（新增需求）
+### Requirement: 双因素认证
 ...
 ```
 
 notifications/spec.md
 ```markdown
-## ADDED Requirements
-### Requirement: OTP Email Notification
+## ADDED Requirements（新增需求）
+### Requirement: OTP 邮件通知
 ...
 ```
 
-## Best Practices
+## 最佳实践（Best Practices）
 
-### Simplicity First
-- Default to <100 lines of new code
-- Single-file implementations until proven insufficient
-- Avoid frameworks without clear justification
-- Choose boring, proven patterns
+### 简单优先
+- 优先将新增代码控制在 100 行以内
+- 在需求不足以证明前，尽量保持单文件实现
+- 无充分理由时避免引入框架
+- 选择成熟、可验证的模式
 
-### Complexity Triggers
-Only add complexity with:
-- Performance data showing current solution too slow
-- Concrete scale requirements (>1000 users, >100MB data)
-- Multiple proven use cases requiring abstraction
+### 触发复杂度的条件
+仅在以下情况下增加复杂度：
+- 性能数据表明现方案过慢
+- 明确的规模需求（>1000 用户、>100MB 数据）
+- 多个已验证用例需要抽象
 
-### Clear References
-- Use `file.ts:42` format for code locations
-- Reference specs as `specs/auth/spec.md`
-- Link related changes and PRs
+### 清晰引用
+- 代码位置使用 `file.ts:42` 格式
+- 规格引用使用 `specs/auth/spec.md`
+- 关联变更与 PR 做交叉链接
 
-### Capability Naming
-- Use verb-noun: `user-auth`, `payment-capture`
-- Single purpose per capability
-- 10-minute understandability rule
-- Split if description needs "AND"
+### 能力命名
+- 使用动词-名词：`user-auth`、`payment-capture`
+- 每个能力仅一个目的
+- 遵循 10 分钟可理解规则
+- 若描述需要使用 “AND”，则考虑拆分
 
-### Change ID Naming
-- Use kebab-case, short and descriptive: `add-two-factor-auth`
-- Prefer verb-led prefixes: `add-`, `update-`, `remove-`, `refactor-`
-- Ensure uniqueness; if taken, append `-2`, `-3`, etc.
+### 变更 ID 命名
+- 使用 kebab-case，简短且具描述性：`add-two-factor-auth`
+- 优先使用动词前缀：`add-`、`update-`、`remove-`、`refactor-`
+- 保证唯一性；冲突时可追加 `-2`、`-3` 等
 
-## Tool Selection Guide
+## 工具选择指南（Tool Selection Guide）
 
-| Task | Tool | Why |
+| 任务 | 工具 | 原因 |
 |------|------|-----|
-| Find files by pattern | Glob | Fast pattern matching |
-| Search code content | Grep | Optimized regex search |
-| Read specific files | Read | Direct file access |
-| Explore unknown scope | Task | Multi-step investigation |
+| 按模式查找文件 | Glob | 快速模式匹配 |
+| 搜索代码内容 | Grep | 高效正则搜索 |
+| 读取特定文件 | Read | 直接文件访问 |
+| 探索未知范围 | Task | 多步骤调查 |
 
-## Error Recovery
+## 错误恢复（Error Recovery）
 
-### Change Conflicts
-1. Run `openspec list` to see active changes
-2. Check for overlapping specs
-3. Coordinate with change owners
-4. Consider combining proposals
+### 变更冲突
+1. 运行 `openspec list` 查看活跃变更
+2. 检查规格是否重叠
+3. 与变更所有者协调
+4. 视情况合并提案
 
-### Validation Failures
-1. Run with `--strict` flag
-2. Check JSON output for details
-3. Verify spec file format
-4. Ensure scenarios properly formatted
+### 校验失败
+1. 使用 `--strict` 运行
+2. 检查 JSON 输出细节
+3. 确认规格文件格式规范
+4. 确保场景格式正确
 
-### Missing Context
-1. Read project.md first
-2. Check related specs
-3. Review recent archives
-4. Ask for clarification
+### 上下文缺失
+1. 先阅读 project.md
+2. 检查相关规格
+3. 查看最近归档
+4. 提出澄清问题
 
-## Quick Reference
+## 速查表（Quick Reference）
 
 ### Stage Indicators
-- `changes/` - Proposed, not yet built
-- `specs/` - Built and deployed
-- `archive/` - Completed changes
+- `changes/` —— 提案，尚未实现
+- `specs/` —— 已实现并上线
+- `archive/` —— 已完成的变更
 
 ### File Purposes
-- `proposal.md` - Why and what
-- `tasks.md` - Implementation steps
-- `design.md` - Technical decisions
-- `spec.md` - Requirements and behavior
+- `proposal.md` —— Why 与 What
+- `tasks.md` —— 实施步骤
+- `design.md` —— 技术决策
+- `spec.md` —— 需求与行为
 
-### CLI Essentials
+### CLI 基本用法
 ```bash
-openspec list              # What's in progress?
-openspec show [item]       # View details
-openspec validate --strict # Is it correct?
-openspec archive <change-id> [--yes|-y]  # Mark complete (add --yes for automation)
+openspec list              # 进行中的内容？
+openspec show [item]       # 查看详情
+openspec validate --strict # 是否正确？
+openspec archive <change-id> [--yes|-y]  # 标记完成（自动化加 --yes）
 ```
 
-Remember: Specs are truth. Changes are proposals. Keep them in sync.
+请牢记：规格是真相，变更是提案。保持二者同步。

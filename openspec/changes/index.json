@@ -1,0 +1,16 @@
+{
+  "changes": [
+    {
+      "id": "0001",
+      "title": "MVP: Browser ↔ WS/WSS ↔ node-pty (JWT)",
+      "path": "openspec/changes/archive/2025-10-24-mvp-ws-pty/proposal.md",
+      "status": "completed"
+    },
+    {
+      "id": "add-rate-limits",
+      "title": "Add stdin rate limits and stdout backpressure",
+      "path": "openspec/changes/add-rate-limits/proposal.md",
+      "status": "completed"
+    }
+  ]
+}
